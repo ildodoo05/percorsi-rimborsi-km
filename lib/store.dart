@@ -12,6 +12,7 @@ class Store {
   final vault = const FlutterSecureStorage();
   String state = 'Solo locale';
   bool busy = false;
+  bool editing = false;
   String? remote;
   int rev = 0;
   Future<void> open() async {
@@ -161,6 +162,7 @@ class Store {
       final user = session['user']['id'];
       const path = '/rest/v1/percorsi';
       final List result = await api('$path?owner=eq.$user&select=rev,payload');
+      if (editing) return;
       final last = int.tryParse(get('rev')) ?? 0;
       rev = result.isEmpty ? 0 : result.first['rev'];
       final dirty = get('dirty') == '1';

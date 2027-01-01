@@ -79,7 +79,7 @@ void main() {
   });
   test('PDF multipagina e XLSX', () async {
     final n = {
-      'profile': <String,dynamic>{},
+      'profile': <String, dynamic>{},
       'period': 'Gennaio',
       'id': 'NS-TEST',
       'date': '2027-01-01',
@@ -111,4 +111,3 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 }
-

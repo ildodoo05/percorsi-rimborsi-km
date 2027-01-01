@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:local_auth/local_auth.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +19,7 @@ import 'reports.dart';
 import 'tax.dart';
 part 'editor.dart';
 part 'views.dart';
+part 'privacy.dart';
 part 'tools.dart';
 
 final store = Store();
@@ -110,6 +113,7 @@ class App extends StatelessWidget {
       locale: const Locale('it', 'IT'),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('it', 'IT')],
+      builder: (c, child) => Gate(child: child!),
       home: const Home(),
     ),
   );
@@ -206,6 +210,7 @@ class Home extends StatefulWidget {
 }
 
 class Hub extends State<Home> {
+  int resetCounter = 0;
   int page = 0, editDepth = 0;
   DateTime month = DateTime.parse(today());
   String search = '',
@@ -329,6 +334,9 @@ class Hub extends State<Home> {
       return;
     }
     setState(() {
+      if (i != page) {
+        search = '';
+      }
       page = i;
       selected.clear();
     });

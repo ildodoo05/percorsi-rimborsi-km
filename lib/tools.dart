@@ -270,6 +270,7 @@ extension Tools on Hub {
   }
 
   Widget settings() => column([
+    privacy(),
     box([
       title(profile['person'] ?? 'Profilo personale'),
       Text(profile['studio'] ?? 'Studio professionale'),
@@ -509,6 +510,9 @@ extension Tools on Hub {
   }
 
   Future<void> startGps() async {
+    if (Platform.isAndroid &&
+        !await Permission.notification.request().isGranted)
+      throw Exception('Consenti le notifiche per il viaggio');
     await permission();
     if (tracking.isEmpty)
       tracking = {

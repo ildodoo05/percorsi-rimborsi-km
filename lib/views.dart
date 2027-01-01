@@ -69,6 +69,7 @@ extension Views on Hub {
     }
 
     return column([
+      reminders(),
       if (cars.isEmpty)
         box([
           title('Configura il tuo registro'),
@@ -385,6 +386,7 @@ extension Views on Hub {
   }
 
   Widget searchField() => TextFormField(
+    key: ValueKey(resetCounter),
     initialValue: search,
     decoration: const InputDecoration(
       prefixIcon: Icon(Icons.search),
@@ -526,6 +528,7 @@ extension Views on Hub {
               },
             ),
           btn('Azzera filtri', () {
+            resetCounter++;
             search = status = customer = project = dest = vehicle = '';
             trash = false;
             period = 'Mese';

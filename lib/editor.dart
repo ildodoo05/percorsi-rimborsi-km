@@ -86,6 +86,7 @@ extension Editor on Hub {
     String action = 'Salva',
   }) async {
     editDepth++;
+    store.editing = true;
     String? error;
     bool busy = false;
     try {
@@ -162,6 +163,7 @@ extension Editor on Hub {
           false;
     } finally {
       editDepth--;
+      store.editing = editDepth > 0;
       if (editDepth == 0) unawaited(sync());
     }
   }
@@ -177,7 +179,7 @@ extension Editor on Hub {
     key: ValueKey('$k-${r['_refresh']}'),
     initialValue: '${r[k] ?? ''}',
     readOnly: read,
-    obscureText: k == 'password',
+    obscureText: k == 'password' || k == 'repeat',
     maxLines: ['notes', 'reasons', 'body'].contains(k) ? 3 : 1,
     keyboardType: decimals == null
         ? TextInputType.text
@@ -407,6 +409,9 @@ extension Editor on Hub {
           };
     if (old == null) {
       if (r['dateGps'] != null) r['date'] = r['dateGps'];
+      if ((r['to'] ?? '') == '' && seed?['address'] != null)
+        r['to'] = seed!['address'];
+      if (seed?['dateGps'] != null) r['suggested'] = val(r['km']);
       if (seed?['method'] != 'GPS' || seed?['dateGps'] == null) {
         r.remove('track');
         r['method'] = 'Manuale';
@@ -442,6 +447,8 @@ extension Editor on Hub {
         }
 
         return [
+          if (r['track'] is List)
+            CustomPaint(size: const Size(300, 170), painter: Trace(r['track'])),
           if (locked)
             Text(
               'Inclusa in ${r["note"]}. Rettifica la nota per modificare il percorso.',
