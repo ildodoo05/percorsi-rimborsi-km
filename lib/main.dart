@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:crypto/crypto.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:math' as math;
@@ -21,6 +23,7 @@ part 'editor.dart';
 part 'views.dart';
 part 'privacy.dart';
 part 'tools.dart';
+part 'cloud.dart';
 
 final store = Store();
 const pine = Color(0xff103f39), lime = Color(0xffc2ef79);
@@ -173,7 +176,7 @@ Widget pair(String a, String b) => Row(
 );
 Widget grid(List<Widget> items, {double width = 245}) => LayoutBuilder(
   builder: (_, c) {
-    final n = math.max(1, (c.maxWidth / width).floor());
+    final n = math.min(4, math.max(1, (c.maxWidth / width).floor()));
     return line([
       for (final i in items)
         SizedBox(width: (c.maxWidth - 10 * (n - 1)) / n - .1, child: i),
@@ -213,6 +216,7 @@ class Hub extends State<Home> {
   int resetCounter = 0;
   int page = 0, editDepth = 0;
   DateTime month = DateTime.parse(today());
+  String site = '';
   String search = '',
       status = '',
       period = 'Mese',
@@ -281,7 +285,15 @@ class Hub extends State<Home> {
 
   Future<void> sync() async {
     if (editDepth > 0) return;
+    if (store.busy) return;
     await store.sync();
+    if (store.state == 'Sincronizzato' &&
+        store.get('autoCloud') == '1' &&
+        store.get('uploaded') != today() &&
+        store.get('attempt') != today()) {
+      store.put('attempt', today());
+      await guard(uploadBackup);
+    }
     refresh();
   }
 
@@ -377,7 +389,7 @@ class Hub extends State<Home> {
     lastDate: DateTime(2200),
   );
 
-  Widget menu(bool drawer) => ColoredBox(
+  Widget menu(bool drawer) => Material(
     color: pine,
     child: SafeArea(
       child: Column(
@@ -388,13 +400,18 @@ class Hub extends State<Home> {
               children: [
                 Icon(Icons.route_rounded, color: lime, size: 34),
                 SizedBox(width: 10),
-                Text(
-                  'Percorsi',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -1,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Percorsi',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -1,
+                      ),
+                    ),
                   ),
                 ),
               ],

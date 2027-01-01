@@ -12,6 +12,31 @@ class Store {
   final vault = const FlutterSecureStorage();
   String state = 'Solo locale';
   bool busy = false;
+  Future<void> eraseLocal() async {
+    if (busy || session['refresh_token'] != null)
+      throw Exception('Disconnetti prima il cloud');
+    await vault.delete(key: 'percorsi.session');
+    await vault.delete(key: 'percorsi.pin');
+    db.execute('DELETE FROM kv');
+    db.execute('VACUUM');
+    data = empty();
+    remote = null;
+    state = 'Solo locale';
+  }
+
+  Future<void> eraseRemote() async {
+    if (busy) throw Exception('Sincronizzazione in corso');
+    await token();
+    busy = true;
+    try {
+      final id = session['user']['id'];
+      await api('/rest/v1/percorsi?owner=eq.$id', method: 'DELETE');
+      await logout();
+    } finally {
+      busy = false;
+    }
+  }
+
   bool editing = false;
   String? remote;
   int rev = 0;
@@ -116,7 +141,11 @@ class Store {
       auth: false,
       body: {'email': email, if (action != 'recover') 'password': password},
     );
-    if (action.startsWith('token')) await accept(r);
+    if (action.startsWith('token')) {
+      await accept(r);
+    } else {
+      session = {};
+    }
   }
 
   Future<void> accept(RowData r) async {

@@ -33,6 +33,12 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/regular.ttf
+        - asset: assets/bold.ttf
+          weight: 700
   assets:
     - assets/regular.ttf
     - assets/bold.ttf

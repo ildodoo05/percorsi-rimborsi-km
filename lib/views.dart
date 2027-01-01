@@ -69,7 +69,6 @@ extension Views on Hub {
     }
 
     return column([
-      reminders(),
       if (cars.isEmpty)
         box([
           title('Configura il tuo registro'),
@@ -88,7 +87,11 @@ extension Views on Hub {
           color: pine,
         ),
         child: DefaultTextStyle(
-          style: const TextStyle(color: Colors.white, fontSize: 15),
+          style: const TextStyle(
+            fontFamily: 'Roboto',
+            color: Colors.white,
+            fontSize: 15,
+          ),
           child: column([
             Text(
               'TOTALE MESE   /   ${label.toUpperCase()}',
@@ -107,7 +110,7 @@ extension Views on Hub {
               ),
             ),
             Text(
-              '${distance(m)}    •    ${m.length} trasferte    •    ${euro(sum(m, total) - sum(m, paid))} da ricevere',
+              '${distance(m)}    •    ${m.length} ${m.length == 1 ? "trasferta" : "trasferte"}    •    ${euro(sum(m, total) - sum(m, paid))} da ricevere',
             ),
             LinearProgressIndicator(
               value: p.clamp(0, 1),
@@ -125,7 +128,7 @@ extension Views on Hub {
           'Oggi': distance(dated(today())),
           'Nell’anno': distance(a),
           'Totale anno': euro(sum(a, total)),
-          'Ricevuto nel periodo¹': euro(sum(m, paid)),
+          'Ricevuto¹': euro(sum(m, paid)),
           'Pedaggi': euro(sum(m, (t) => extra(t, 'Pedaggi'))),
           'Parcheggi': euro(sum(m, (t) => extra(t, 'Parcheggi'))),
           'Altre spese': euro(
@@ -135,7 +138,7 @@ extension Views on Hub {
           'Da ricevere anno': euro(sum(a, total) - sum(a, paid)),
         }.entries)
           box([Text(e.key), title(e.value)]),
-      ], width: 170),
+      ], width: 155),
       const Text(
         '¹ Pagamenti relativi alle trasferte del mese, anche se liquidati in altre date.',
         style: TextStyle(fontSize: 12),
@@ -144,6 +147,7 @@ extension Views on Hub {
         chart('Chilometri • $year', meters, 1000),
         chart('Importi • €', total, 100),
       ], width: 370),
+      reminders(),
       if (prev.isNotEmpty)
         pair(
           'Mese precedente',
@@ -433,6 +437,7 @@ extension Views on Hub {
                   {
                     'client': customer,
                     'code': project,
+                    'site': site,
                     'to': dest,
                     'plate': vehicle,
                     'status': status,
@@ -511,6 +516,7 @@ extension Views on Hub {
             refresh();
           }),
           filter('Cliente', 'client', customer, (v) => customer = v),
+          filter('Cantiere', 'site', site, (v) => site = v),
           filter('Commessa', 'code', project, (v) => project = v),
           filter('Destinazione', 'to', dest, (v) => dest = v),
           filter('Veicolo', 'plate', vehicle, (v) => vehicle = v),
@@ -529,7 +535,7 @@ extension Views on Hub {
             ),
           btn('Azzera filtri', () {
             resetCounter++;
-            search = status = customer = project = dest = vehicle = '';
+            search = status = site = customer = project = dest = vehicle = '';
             trash = false;
             period = 'Mese';
             selected.clear();

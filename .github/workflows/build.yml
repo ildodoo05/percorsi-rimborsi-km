@@ -31,7 +31,9 @@ jobs:
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub
       - if: runner.os == 'Windows'
-        run: ./scripts/windows.ps1
+        run: |
+          ./scripts/windows.ps1
+          ./scripts/smoke.ps1
       - if: runner.os == 'Linux'
         env:
           STORE64: ${{ secrets.BETA_KEYSTORE }}
@@ -69,3 +71,4 @@ jobs:
           cd dist
           sha256sum Percorsi-* Manuale.pdf > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --prerelease --verify-tag --notes-file ../CHANGELOG.md ./*
+

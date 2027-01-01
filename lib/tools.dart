@@ -221,6 +221,7 @@ extension Tools on Hub {
         children: [Text(store.get('log'))],
       ),
     ]),
+    if (store.session['refresh_token'] != null) cloudTools(),
     box([
       title('Copie automatiche e manuali'),
       for (final k in store.copies)
@@ -230,6 +231,46 @@ extension Tools on Hub {
           onTap: () => guard(() => importData(store.get(k))),
         ),
     ]),
+    ExpansionTile(
+      title: const Text('Cancella dati'),
+      children: [
+        if (store.session['refresh_token'] != null)
+          btn(
+            'Rimuovi registro cloud',
+            () => guard(() async {
+              if (!await confirm(
+                'Elimina registro remoto?',
+                'Scollega prima gli altri dispositivi. Le copie Storage, da cancellare separatamente, e i dati locali resteranno disponibili.',
+              ))
+                return;
+              await store.eraseRemote();
+              refresh();
+            }),
+            Icons.cloud_off,
+          ),
+        if (store.session['refresh_token'] == null)
+          btn(
+            'Cancella dati locali',
+            () => guard(() async {
+              if (tracking.isNotEmpty)
+                throw Exception('Concludi il viaggio prima di cancellare');
+              if (!await confirm(
+                'Eliminazione definitiva',
+                'Tutti i dati locali e le copie interne verranno eliminati. Esporta prima un backup.',
+              ))
+                return;
+              if (!await confirm(
+                'Confermi la cancellazione?',
+                'Questa azione è irreversibile.',
+              ))
+                return;
+              await store.eraseLocal();
+              go(0);
+            }),
+            Icons.delete_forever,
+          ),
+      ],
+    ),
   ]);
   Future<void> account() async {
     final r = <String, dynamic>{'action': 'Accesso'};
@@ -289,6 +330,14 @@ extension Tools on Hub {
     ]),
     box([
       title('Percorsi • 0.1.0 beta 1'),
+      line([
+        btn('Controlla versione', () => guard(updates), Icons.sync),
+        btn(
+          'Verifica pacchetto',
+          () => guard(verifyPackage),
+          Icons.verified_user,
+        ),
+      ]),
       btn(
         'Apri release private',
         () => launchUrl(

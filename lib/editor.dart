@@ -672,6 +672,14 @@ extension Editor on Hub {
       () async {
         if (model && (r['name'] ?? '').trim() == '') return 'Assegna un nome';
         if (r['status'] != states.first) {
+          if (['startTime', 'endTime'].any(
+            (k) =>
+                (r[k] ?? '') != '' &&
+                !RegExp(r'^([01]?[0-9]|2[0-3]):[0-5][0-9]$').hasMatch(r[k]),
+          ))
+            return 'Controlla gli orari, per esempio 08:15';
+          if (r['status'] == states[2]) r['sentAt'] ??= today();
+          if (paid(r) > 0) r['paidAt'] ??= today();
           if ([
             'from',
             'to',

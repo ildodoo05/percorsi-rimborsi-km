@@ -189,7 +189,7 @@ Future<Uint8List> pdf(RowData n, {List<List<dynamic>>? simulation}) async {
         for (final t in a)
           [
             '${it(t["date"])}\n${t["car"]}\n${t["plate"]}',
-            "${route(t).replaceAll('↔', ' A/R ').replaceAll('→', ' > ')}\n${[t['client'], t['site'], t['project'], t['code'], t['reason']].where((s) => s != null && s != '').join(' • ')}",
+            "${route(t).replaceAll('↔', '>').replaceAll('→', '>') + (t['ret'] == true ? ' (A/R)' : '')}\n${[t['client'], t['site'], t['project'], t['code'], t['reason']].where((s) => s != null && s != '').join(' • ')}",
             fmt(meters(t) / 1000, 3),
             fmt(val(t['rate']), 4),
             fmt(mileage(t) / 100),
