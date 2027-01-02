@@ -91,57 +91,63 @@ extension Cloud on Hub {
       ),
     ]),
   ]);
-  Future<void> updates() async {
-    final r = <String, dynamic>{};
-    List releases = [];
-    final ok = await form(
-      'Verifica release private',
-      (red) => [
-        const Text(
-          'Facoltativo. Usa un token GitHub temporaneo con sola lettura dei contenuti di questo repository. Viene inviato solo ad api.github.com e non viene salvato. Puoi usare anche il browser.',
-        ),
-        field(r, 'password', 'Token GitHub', red),
-      ],
-      () async {
-        final uri = Uri.https(
-          'api.github.com',
-          '/repos/ildodoo05/percorsi-rimborsi-km/releases',
-        );
-        final response = await http
-            .get(
-              uri,
-              headers: {
-                'Authorization': 'Bearer ${r["password"]}',
-                'Accept': 'application/vnd.github+json',
-              },
-            )
-            .timeout(const Duration(seconds: 15));
-        if (response.statusCode != 200)
-          return 'Controlla accesso e connessione';
-        releases = jsonDecode(utf8.decode(response.bodyBytes));
-        return null;
-      },
-      action: 'Verifica',
-    );
-    r.clear();
-    if (!ok) return;
-    if (releases.isEmpty) {
-      msg('Nessuna release');
-      return;
+  Future<void> updates({bool automatic = false}) async {
+    if (updating) return;
+    updating = true;
+    void status(String value) {
+      updateStatus = value;
+      refresh();
     }
-    final release = releases.first;
-    if (!await confirm(
-      'Installata 0.1.0-beta.1 • ultima ${release["tag_name"]}',
-      '${release["body"]}\n\nCreare una copia locale e aprire i download nel browser?',
-    ))
-      return;
-    store.snapshot();
-    await launchUrl(
-      Uri.https(
-        'github.com',
-        '/ildodoo05/percorsi-rimborsi-km/releases/tag/${release["tag_name"]}',
-      ),
-    );
+
+    try {
+      status('Controllo in corso…');
+      final tag = await latest();
+      if (tag == null) {
+        status('Versione aggiornata');
+        return;
+      }
+      status('Scaricamento $tag…');
+      final file = await fetchUpdate(tag, Platform.isWindows ? setup : apk);
+      if (!mounted) return;
+      if (store.busy ||
+          editDepth > 0 ||
+          tracking.isNotEmpty ||
+          locked.value ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          (automatic && store.get('autoUpdate') == '0')) {
+        status('$tag pronto • riprova dopo aver chiuso le operazioni in corso');
+        return;
+      }
+      store.snapshot();
+      status('Installazione $tag');
+      if (Platform.isWindows) {
+        await Process.start(file.path, [
+          '/VERYSILENT',
+          '/SUPPRESSMSGBOXES',
+          '/NORESTART',
+          '/AUTOSTART=1',
+        ], mode: ProcessStartMode.detached);
+        exit(0);
+      } else {
+        final ok = await const MethodChannel(
+          'percorsi/update',
+        ).invokeMethod<bool>('install', file.path);
+        status(
+          ok == true
+              ? 'Conferma l’aggiornamento in Android'
+              : 'Autorizza Percorsi, poi premi Controlla versione',
+        );
+      }
+    } on FormatException {
+      status('Aggiornamento bloccato • firma o integrità non valida');
+    } catch (_) {
+      status('Controllo non riuscito • riprova con una connessione attiva');
+    } finally {
+      updating = false;
+      refresh();
+      if (!automatic) msg(updateStatus);
+    }
   }
 
   Future<void> verifyPackage() async {

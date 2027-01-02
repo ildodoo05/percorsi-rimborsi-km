@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:http/http.dart' as http;
+import 'update.dart';
 import 'package:crypto/crypto.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -213,6 +213,8 @@ class Home extends StatefulWidget {
 }
 
 class Hub extends State<Home> {
+  bool updating = false;
+  String updateStatus = 'Controllo non eseguito';
   int resetCounter = 0;
   int page = 0, editDepth = 0;
   DateTime month = DateTime.parse(today());
@@ -247,6 +249,9 @@ class Hub extends State<Home> {
     timer = Timer.periodic(const Duration(minutes: 1), (_) => sync());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       dark.value = store.get('dark') == '1';
+      if (store.get('autoUpdate') != '0' &&
+          !Platform.environment.containsKey('FLUTTER_TEST'))
+        unawaited(updates(automatic: true));
       sync();
     });
   }

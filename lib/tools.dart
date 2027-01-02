@@ -329,7 +329,16 @@ extension Tools on Hub {
       ),
     ]),
     box([
-      title('Percorsi • 0.1.0 beta 1'),
+      title('Percorsi • $installed'),
+      SwitchListTile(
+        title: const Text('Aggiorna automaticamente all’avvio'),
+        subtitle: Text(updateStatus),
+        value: store.get('autoUpdate') != '0',
+        onChanged: (v) {
+          store.put('autoUpdate', v ? '1' : '0');
+          refresh();
+        },
+      ),
       line([
         btn('Controlla versione', () => guard(updates), Icons.sync),
         btn(
@@ -339,7 +348,7 @@ extension Tools on Hub {
         ),
       ]),
       btn(
-        'Apri release private',
+        'Apri release GitHub',
         () => launchUrl(
           Uri.parse(
             'https://github.com/ildodoo05/percorsi-rimborsi-km/releases',
@@ -348,7 +357,7 @@ extension Tools on Hub {
         Icons.update,
       ),
       const Text(
-        'Effettua un backup prima di aggiornare. Ctrl+N crea una trasferta. Ctrl+F apre l’archivio.',
+        'Copia locale automatica prima dell’installazione. Ctrl+N crea una trasferta. Ctrl+F apre l’archivio.',
       ),
     ]),
   ]);

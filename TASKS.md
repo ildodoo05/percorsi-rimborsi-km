@@ -45,3 +45,6 @@ Stato di ripresa • capitolato 1–30. [x] sviluppato e verificato nel perimetr
 - [x] 28–29 • Manuale italiano PDF, istruzioni backend e ricostruzione, cronologia e piano.
 - [~] 30 • Conservare il profilo separato e documentare limiti, credenziali necessarie e risultato delle build nella consegna.
 
+
+## Aggiornamento 0.1.0-beta.2
+Il titolare ha autorizzato la pubblicazione del progetto su GitHub. Questa istruzione sostituisce le precedenti indicazioni di visibilità privata. Tenere privati profili e credenziali. Il controllo automatico delle release pubbliche e la verifica Ed25519 sostituiscono il token e il download manuale della beta 1. Verificare sempre entrambe le build e la pubblicazione.

@@ -1,7 +1,7 @@
 [Setup]
 AppId=it.studiomobile.percorsi
 AppName=Percorsi
-AppVersion=0.1.0-beta.1
+AppVersion=0.1.0-beta.2
 DefaultDirName={localappdata}\Programs\Percorsi
 DefaultGroupName=Percorsi
 PrivilegesRequired=lowest
@@ -22,3 +22,9 @@ Name: "{group}\Percorsi"; Filename: "{app}\percorsi.exe"
 Name: "{userdesktop}\Percorsi"; Filename: "{app}\percorsi.exe"
 [Run]
 Filename: "{app}\percorsi.exe"; Description: "Avvia Percorsi"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\percorsi.exe"; Flags: nowait; Check: IsUpdate
+[Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:AUTOSTART|0}') = '1';
+end;

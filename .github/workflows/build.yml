@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', '**.md']
-    tags: ['v*']
+
 permissions:
   contents: read
 jobs:
@@ -40,6 +40,7 @@ jobs:
           BETA_PASSWORD: ${{ secrets.BETA_PASSWORD }}
         run: |
           set -eu
+          test -n "$STORE64" && test -n "$BETA_PASSWORD" || exit 1
           if [ -n "$STORE64" ]; then
             export BETA_STORE="$RUNNER_TEMP/percorsi.jks"
             printf '%s' "$STORE64" | base64 -d > "$BETA_STORE"
@@ -53,7 +54,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' && github.repository == 'ildodoo05/percorsi-rimborsi-km'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -64,11 +65,23 @@ jobs:
         with:
           merge-multiple: true
           path: dist
+      - run: python -m pip install cryptography==46.0.5
       - env:
           GH_TOKEN: ${{ github.token }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
+          set -eu
+          VERSION=$(awk '/^version:/ {split($2,a,"[+]");print a[1]}' pubspec.yaml)
+          grep -F "const installed = '$VERSION';" lib/update.dart
+          grep -F "AppVersion=$VERSION" scripts/setup.iss
+          TAG="v$VERSION"
           cp docs/Manuale.pdf dist/
           cd dist
-          sha256sum Percorsi-* Manuale.pdf > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --prerelease --verify-tag --notes-file ../CHANGELOG.md ./*
-
+          python ../scripts/sign.py "$TAG"
+          sha256sum Percorsi-* Manuale.pdf update.json > SHA256SUMS.txt
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Percorsi $VERSION" --notes-file ../CHANGELOG.md ./*
+          if [[ "$VERSION" == *-beta.* ]]; then
+            gh release edit "$TAG" --prerelease --draft=false
+          else
+            gh release edit "$TAG" --draft=false
+          fi

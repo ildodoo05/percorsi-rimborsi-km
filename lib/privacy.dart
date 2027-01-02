@@ -191,7 +191,7 @@ extension Security on Hub {
               7,
       store.state.contains('Errore') || store.remote != null,
       !list('rates').any((r) => r['year'] == '${now.year}'),
-      now.day == 1,
+      updateStatus.contains('pronto'),
     ];
     return line([
       for (int i = 0; i < notices.length; i++)
